@@ -4,7 +4,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>QR Код - Лондон для Софии</title>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     <style>
         * {
             margin: 0;
@@ -28,7 +27,7 @@
             padding: 40px;
             box-shadow: 0 20px 60px rgba(0,0,0,0.3);
             text-align: center;
-            max-width: 500px;
+            max-width: 600px;
             animation: slideIn 0.5s ease-out;
         }
 
@@ -55,22 +54,22 @@
             font-size: 1.1rem;
         }
 
-        #qrcode {
-            display: flex;
-            justify-content: center;
-            margin: 30px 0;
-            padding: 20px;
+        .qr-section {
             background: #f9f9f9;
+            padding: 30px;
             border-radius: 15px;
             border: 3px dashed #667eea;
+            margin: 30px 0;
         }
 
-        #qrcode img {
+        .qr-image {
             max-width: 100%;
             height: auto;
+            margin: 20px 0;
+            border-radius: 10px;
         }
 
-        .url {
+        .url-box {
             background: #f0f0f0;
             padding: 15px;
             border-radius: 10px;
@@ -79,6 +78,7 @@
             color: #1e3c72;
             font-weight: bold;
             border-left: 4px solid #667eea;
+            font-size: 0.9rem;
         }
 
         .buttons {
@@ -141,7 +141,7 @@
         }
 
         .emoji {
-            font-size: 2rem;
+            font-size: 3rem;
             margin-bottom: 10px;
         }
 
@@ -163,7 +163,7 @@
             }
         }
 
-        .copy-success {
+        .notification {
             position: fixed;
             top: 20px;
             right: 20px;
@@ -172,6 +172,7 @@
             padding: 15px 25px;
             border-radius: 8px;
             animation: slideInTop 0.3s ease-out;
+            z-index: 1000;
         }
 
         @keyframes slideInTop {
@@ -184,69 +185,67 @@
                 transform: translateY(0);
             }
         }
+
+        .header-banner {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
     </style>
 </head>
 <body>
     <div class="container">
         <div class="emoji">🇬🇧📱</div>
-        <h1>Лондон для Софии</h1>
+        <h1>Лонд��н для Софии</h1>
         <p class="subtitle">Полный путеводитель на 2 недели</p>
 
-        <div id="qrcode"></div>
+        <div class="header-banner">
+            <strong>✨ Отправь эту ссылку в WhatsApp!</strong>
+        </div>
 
-        <div class="url" id="urlDisplay">
+        <div class="qr-section">
+            <p style="color: #666; margin-bottom: 15px;"><strong>Отсканируй QR-код камерой</strong></p>
+            <img src="https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=https://github.com/Serekov2026/london-guide" 
+                 alt="QR Code" class="qr-image">
+            <p style="color: #999; font-size: 0.9rem;">или скопируй ссылку ниже</p>
+        </div>
+
+        <div class="url-box">
+            <strong>📍 Ссылка на путеводитель:</strong><br>
             https://github.com/Serekov2026/london-guide
         </div>
 
         <div class="buttons">
             <button class="btn-primary" onclick="copyUrl()">📋 Копировать ссылку</button>
+            <button class="btn-secondary" onclick="shareWhatsApp()">💬 Поделиться в WhatsApp</button>
             <button class="btn-secondary" onclick="downloadQR()">⬇️ Скачать QR</button>
-            <button class="btn-secondary" onclick="shareWhatsApp()">💬 WhatsApp</button>
         </div>
 
         <div class="info">
-            <h3>✨ Что внутри:</h3>
-            <p>✅ 34+ достопримечательности</p>
-            <p>✅ Полный бюджет и финансы</p>
-            <p>✅ Правила безопасности</p>
+            <h3>✨ Что внутри путеводителя:</h3>
+            <p>✅ 34+ достопримечательности Лондона</p>
+            <p>✅ Все музеи (большинство бесплатные!)</p>
+            <p>✅ Полный бюджет на 2 недели</p>
+            <p>✅ День-триппы (Stonehenge, Oxford, Windsor)</p>
             <p>✅ Контакты экстренных служб</p>
+            <p>✅ Правила безопасности</p>
             <p>✅ Расписание на 2 недели</p>
-            <p>✅ Мобильная оптимизация</p>
+            <p>✅ Мобильная версия (работает везде)</p>
         </div>
     </div>
 
     <script>
-        // Генерируем QR код
         const githubUrl = 'https://github.com/Serekov2026/london-guide';
-        
-        new QRCode(document.getElementById('qrcode'), {
-            text: githubUrl,
-            width: 300,
-            height: 300,
-            colorDark: '#1e3c72',
-            colorLight: '#ffffff',
-            correctLevel: QRCode.CorrectLevel.H
-        });
 
         // Копировать ссылку
         function copyUrl() {
             navigator.clipboard.writeText(githubUrl).then(() => {
-                showNotification('✅ Ссылка скопирована!');
+                showNotification('✅ Ссылка скопирована в буфер обмена!');
             }).catch(() => {
                 alert('Ссылка: ' + githubUrl);
             });
-        }
-
-        // Скачать QR код
-        function downloadQR() {
-            const canvas = document.querySelector('#qrcode canvas');
-            if (canvas) {
-                const link = document.createElement('a');
-                link.href = canvas.toDataURL('image/png');
-                link.download = 'london-guide-qr.png';
-                link.click();
-                showNotification('⬇️ QR код скачан!');
-            }
         }
 
         // Поделиться в WhatsApp
@@ -256,30 +255,39 @@
                 '📋 Включает:\n' +
                 '✅ 34+ достопримечательности\n' +
                 '✅ Бесплатные музеи\n' +
+                '✅ Полный бюджет\n' +
                 '✅ Правила безопасности\n' +
-                '✅ Все контакты и номера\n\n' +
+                '✅ Все контакты\n\n' +
                 '🔗 Открой: ' + githubUrl
             );
             window.open('https://wa.me/?text=' + message, '_blank');
         }
 
+        // Скачать QR код
+        function downloadQR() {
+            const img = document.querySelector('.qr-image');
+            const link = document.createElement('a');
+            link.href = img.src;
+            link.download = 'london-guide-qr.png';
+            link.click();
+            showNotification('⬇️ QR код скачан!');
+        }
+
         // Уведомление
         function showNotification(message) {
             const notification = document.createElement('div');
-            notification.className = 'copy-success';
+            notification.className = 'notification';
             notification.textContent = message;
             document.body.appendChild(notification);
             
             setTimeout(() => {
                 notification.remove();
-            }, 2000);
+            }, 3000);
         }
 
-        // Поддержка Enter для копирования
-        document.addEventListener('keydown', (e) => {
-            if (e.key === 'Enter') {
-                copyUrl();
-            }
+        // Загрузка страницы
+        document.addEventListener('DOMContentLoaded', () => {
+            showNotification('🇬🇧 Добро пожаловать в Лондон!');
         });
     </script>
 </body>
